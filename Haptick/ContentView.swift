@@ -2,20 +2,38 @@
 //  ContentView.swift
 //  Haptick
 //
-//  Created by Shaurya Gupta on 2025-12-06.
+//  Main app coordinator view
 //
 
 import SwiftUI
 
 struct ContentView: View {
+    // Shared services
+    @StateObject private var arduinoManager = ArduinoSerialManager()
+    @StateObject private var hapticEngine = HapticEngine()
+    @StateObject private var fallDetection = FallDetectionService()
+    @StateObject private var emergencyService = EmergencyService()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            if arduinoManager.isConnected {
+                // Show hybrid dashboard when connected
+                HybridDashboardView(
+                    arduinoManager: arduinoManager,
+                    hapticEngine: hapticEngine
+                )
+            } else {
+                // Show connection screen when not connected
+                ArduinoConnectionView(
+                    arduinoManager: arduinoManager,
+                    hapticEngine: hapticEngine
+                )
+            }
         }
-        .padding()
+        .onAppear {
+            // Request location permission on launch
+            emergencyService.requestLocationPermission()
+        }
     }
 }
 
